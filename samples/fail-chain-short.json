@@ -1,0 +1,1 @@
+{"hops":[{"request":{"method":"GET","url":"http://a.example/x","headers":[],"body":null},"response":{"status":302,"location":["http://a.example/z"]}}]}
