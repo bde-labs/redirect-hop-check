@@ -1,0 +1,41 @@
+{
+  "hops": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "https://a.example/1",
+        "headers": [],
+        "body": null
+      },
+      "response": {
+        "status": 303,
+        "location": [
+          "http://a.example/2"
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://a.example/2",
+        "headers": [
+          [
+            "Content-Type",
+            "v"
+          ],
+          [
+            "Cookie",
+            "v"
+          ]
+        ],
+        "body": {
+          "content_type": "text/plain"
+        }
+      },
+      "response": {
+        "status": 200,
+        "location": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B - <<'PY'
+import pathlib
+import sys
+
+from redirect_hop_check.hygiene import tree_problem
+
+problem = tree_problem(pathlib.Path("."))
+if problem:
+    sys.exit(problem)
+PY
+python3 -B -m unittest discover
+python3 -B -m redirect_hop_check samples/clean-one-hop.json
+result=$(python3 -B -m redirect_hop_check samples/fail-chain-short.json) || status=$?
+[ "${status:-0}" -eq 1 ]
+[ "$result" = 'hop 1 chain-short -' ]
+status=0
+result=$(python3 -B -m redirect_hop_check samples/fail-downgrade.json) || status=$?
+[ "$status" -eq 1 ]
+[ "$result" = 'hop 2 body-on-retrieval -
+hop 2 body-cross-origin -
+hop 2 downgrade -
+hop 2 content-header content-type
+hop 2 header-forbid cookie' ]
+status=0
+result=$(python3 -B -m redirect_hop_check samples/fail-host.json) || status=$?
+[ "$status" -eq 1 ]
+[ "$result" = 'hop 2 host-mismatch host
+hop 2 content-header content-type' ]
+printf 'PASS\n' 
