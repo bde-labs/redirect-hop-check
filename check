@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B - <<'PY'
+from pathlib import Path
+import sys
+for path in Path('.').rglob('*'):
+    if path.is_symlink() or path.name == '__pycache__':
+        sys.exit('invalid project path')
+    if path.is_file():
+        data = path.read_bytes()
+        if b'\0' in data:
+            sys.exit('NUL byte in project file')
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            sys.exit('non-UTF-8 project file')
+PY
+python3 -B -m unittest discover
+python3 -B -m redirect_hop_check samples/clean-one-hop.json
+result=$(python3 -B -m redirect_hop_check samples/fail-chain-short.json) || status=$?
+[ "${status:-0}" -eq 1 ]
+[ "$result" = 'hop 1 chain-short -' ]
+status=0
+result=$(python3 -B -m redirect_hop_check samples/fail-downgrade.json) || status=$?
+[ "$status" -eq 1 ]
+[ "$result" = 'hop 2 body-on-retrieval -
+hop 2 body-cross-origin -
+hop 2 downgrade -
+hop 2 content-header content-type
+hop 2 header-forbid cookie' ]
+status=0
+result=$(python3 -B -m redirect_hop_check samples/fail-host.json) || status=$?
+[ "$status" -eq 1 ]
+[ "$result" = 'hop 2 host-mismatch host
+hop 2 content-header content-type' ]
+printf 'PASS\n' 
